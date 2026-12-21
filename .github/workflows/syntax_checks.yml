@@ -1,6 +1,10 @@
 name: Syntax Checks
 
-on: [ push, pull_request, workflow_dispatch ]
+on:
+  push:
+    branches: [ master, "*.x" ]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,22 +16,24 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        php: ["7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5"]
+        php: ["7.0", "7.1", "7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
 
     name: PHP ${{ matrix.php }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      # Plain "php -l" works on every PHP version in the matrix; phplint does not support the oldest ones.
       - name: Run Syntax Checks
-        run: |
-          set -ex
-          if [[ ${{ matrix.php }} == '7.0' ]] || [[ ${{ matrix.php }} == '7.3' ]] ; then
-            docker run -q --rm -v "$(pwd)/src:/data" -i cytopia/phplint:${{ matrix.php }}
-          else
-            docker run -q --rm -v "$(pwd):/project" -w /project -i jakzal/phpqa:php${{ matrix.php }} phplint src
-          fi
+        run: find src -name '*.php' -print0 | xargs -0 -n1 php -l

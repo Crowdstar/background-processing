@@ -1,6 +1,10 @@
 name: Static Analysis
 
-on: [ push, pull_request, workflow_dispatch ]
+on:
+  push:
+    branches: [ master, "*.x" ]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,10 +16,11 @@ concurrency:
 jobs:
   static-analysis:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -25,7 +30,7 @@ jobs:
           coverage: none
 
       - name: Install PHPStan
-        uses: nick-invision/retry@v4
+        uses: nick-fields/retry@v4
         with:
           timeout_minutes: 5
           max_attempts: 5

@@ -209,8 +209,9 @@ class ExecutionTypeTest extends TestCase
             BackgroundProcessing::run();
             self::fail('BackgroundProcessingFailedException should have been thrown');
         } catch (BackgroundProcessingFailedException $e) {
-            self::assertNotNull($e->getPrevious(), 'Previous exception should be set');
-            self::assertSame('root cause', $e->getPrevious()->getMessage());
+            $previous = $e->getPrevious();
+            self::assertNotNull($previous, 'Previous exception should be set');
+            self::assertSame('root cause', $previous->getMessage());
         }
     }
 
