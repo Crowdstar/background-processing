@@ -5,11 +5,15 @@ FROM php:${PHP_VERSION}-fpm
 COPY . /var/www/html
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/
 
+# The official image has no "pecl" from PHP 8.6 on, so APCu (5.2.0 is the first release that builds there) is built from
+# its source tarball instead.
 RUN \
     apt-get update     && \
     apt-get install -y    \
         zlib1g-dev        \
         libzip-dev     && \
-    docker-php-ext-install zip && \
-    yes '' | pecl install apcu && \
-    docker-php-ext-enable apcu
+    docker-php-source extract && \
+    mkdir /usr/src/php/ext/apcu && \
+    curl -fsSL https://pecl.php.net/get/apcu-5.2.0.tgz | tar -xz --strip-components=1 -C /usr/src/php/ext/apcu && \
+    docker-php-ext-install zip apcu && \
+    docker-php-source delete
